@@ -1,0 +1,38 @@
+name: Instagram Scraper
+
+on:
+  schedule:
+    # Runs every day at 9:00 AM UTC (2:30 PM IST)
+    - cron: '0 9 * * *'
+  workflow_dispatch: # Allows manual trigger
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+    
+    - name: Install dependencies
+      run: |
+        pip install requests
+    
+    - name: Run scraper
+      env:
+        BHINDI_API_KEY: ${{ secrets.BHINDI_API_KEY }}
+      run: |
+        python scraper.py
+    
+    - name: Commit and push results
+      run: |
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+        git add scraped_data/
+        git diff --quiet && git diff --staged --quiet || git commit -m "🤖 Auto-scraped data - $(date +'%Y-%m-%d %H:%M:%S')"
+        git push
